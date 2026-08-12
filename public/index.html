@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Stream Monitor — FPS &amp; Latency</title>
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <h1>Stream Monitor</h1>
+  <p class="subtitle">RTMP · RTSP · SRT · RTP-UDP &rarr; WebRTC, with real-time FPS &amp; latency</p>
+</header>
+
+<main>
+  <section class="panel ingest-panel">
+    <button class="panel-toggle" id="ingestToggle" aria-expanded="false">
+      How to push a stream to this server <span class="chev">&#9662;</span>
+    </button>
+    <div class="ingest-body" id="ingestBody" hidden>
+      <p class="muted">Publish to one of the URLs below (replace <code>&lt;name&gt;</code> with any stream name, e.g. <code>cam1</code>). The stream appears automatically below as soon as the encoder/camera starts pushing data.</p>
+      <table class="ingest-table">
+        <thead><tr><th>Protocol</th><th>Example URL</th></tr></thead>
+        <tbody>
+          <tr><td>RTMP</td><td><code id="urlRtmp">-</code></td></tr>
+          <tr><td>RTSP</td><td><code id="urlRtsp">-</code></td></tr>
+          <tr><td>SRT</td><td><code id="urlSrt">-</code></td></tr>
+          <tr><td>RTP-UDP</td><td><code id="urlRtp">-</code></td></tr>
+        </tbody>
+      </table>
+      <p class="muted">RTP-UDP uses the static path <code>rtpcam</code> (see <code>mediamtx/mediamtx.yml</code>) — adjust the payload type/codec to match your encoder. RTMP/RTSP/SRT accept any path name.</p>
+    </div>
+  </section>
+
+  <div class="grid" id="streamGrid"></div>
+
+  <p class="empty-state" id="emptyState">No active streams yet. Publish to one of the URLs above to get started.</p>
+
+  <section class="panel log-panel">
+    <div class="log-header">
+      <h2 class="log-title">Log</h2>
+      <button class="log-clear" id="logClear">Clear</button>
+    </div>
+    <div class="log-output" id="logOutput" role="log" aria-live="off"></div>
+  </section>
+</main>
+
+<template id="cardTemplate">
+  <article class="card">
+    <div class="card-head">
+      <span class="status-dot" data-role="dot"></span>
+      <h2 class="card-title" data-role="name"></h2>
+      <span class="status-label" data-role="statusLabel">Waiting for publisher</span>
+    </div>
+    <div class="video-wrap">
+      <video data-role="video" autoplay playsinline muted></video>
+      <div class="video-overlay" data-role="overlay">Waiting for publisher…</div>
+    </div>
+    <div class="stats">
+      <div class="stat-tile">
+        <span class="stat-label">FPS</span>
+        <span class="stat-value" data-role="fpsValue">–</span>
+        <canvas class="sparkline" data-role="fpsSpark" width="220" height="36"></canvas>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-label">Latency (jitter buffer)</span>
+        <span class="stat-value" data-role="latValue">–</span>
+        <canvas class="sparkline" data-role="latSpark" width="220" height="36"></canvas>
+      </div>
+      <div class="stat-tile">
+        <span class="stat-label">Jitter</span>
+        <span class="stat-value" data-role="jitterValue">–</span>
+        <canvas class="sparkline" data-role="jitterSpark" width="220" height="36"></canvas>
+      </div>
+      <div class="stat-tile stat-tile--compact">
+        <span class="stat-label">Resolution</span>
+        <span class="stat-value stat-value--small" data-role="resValue">–</span>
+        <span class="stat-sub" data-role="codecValue"></span>
+      </div>
+      <div class="stat-tile stat-tile--compact">
+        <span class="stat-label">RTT</span>
+        <span class="stat-value stat-value--small" data-role="rttValue">–</span>
+      </div>
+      <div class="stat-tile stat-tile--compact">
+        <span class="stat-label">Packet loss</span>
+        <span class="stat-value stat-value--small" data-role="lossValue">–</span>
+        <span class="stat-sub" data-role="lossTotal"></span>
+      </div>
+    </div>
+  </article>
+</template>
+
+<script src="/app.js"></script>
+</body>
+</html>
